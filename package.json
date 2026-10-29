@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "brand-assets": "tsx --tsconfig scripts/tsconfig.json scripts/brand-assets.tsx",
+    "route-logs": "tsx --tsconfig scripts/tsconfig.json scripts/route-log-summary.ts",
     "format:write": "prettier --write \"**/*.{ts,tsx,mdx}\" --cache",
     "format:check": "prettier --check \"**/*.{ts,tsx,mdx}\" --cache"
   },
