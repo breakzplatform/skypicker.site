@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises"
 
-import { parseRouteRecords, summarizeRoutes } from "../lib/route-log-summary"
+import { parseLogs, summarizeRoutes } from "../lib/route-log-summary"
 
 async function readStdin() {
   let text = ""
@@ -15,8 +15,8 @@ async function main() {
     ? (await Promise.all(files.map((f) => readFile(f, "utf8")))).join("\n")
     : await readStdin()
 
-  const summary = summarizeRoutes(parseRouteRecords(text))
-  const total = summary.reduce((sum, s) => sum + s.count, 0)
+  const { records, invocations } = parseLogs(text)
+  const summary = summarizeRoutes(records)
   console.log("route\tcount\tstatuses\tthrown\tp50_ms\tp95_ms")
   for (const s of summary) {
     const statuses = Object.entries(s.statuses)
@@ -26,7 +26,11 @@ async function main() {
       [s.route, s.count, statuses, s.thrown, s.p50Ms, s.p95Ms].join("\t")
     )
   }
-  console.log(`total\t${total}`)
+  // Requests outside the logged routes (unknown paths, Next.js internals)
+  // still invoke the handler, so they only show up in this difference.
+  console.log(`\nroute records\t${records.length}`)
+  console.log(`invocations (Duration lines)\t${invocations}`)
+  console.log(`unattributed\t${invocations - records.length}`)
 }
 
 main().catch((err) => {

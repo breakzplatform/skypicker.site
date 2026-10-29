@@ -9,24 +9,45 @@ export type RouteSummary = {
   p95Ms: number
 }
 
+export type ParsedLogs = {
+  records: RouteLogRecord[]
+  /** Netlify's "Duration: … Memory Usage: …" lines, one per invocation. */
+  invocations: number
+}
+
+/** Unwraps `netlify logs --json` lines; plain text lines pass through. */
+function logMessages(line: string): string[] {
+  if (!line.startsWith('{"source":')) return [line]
+  try {
+    const message = JSON.parse(line).message
+    return typeof message === "string" ? message.split("\n") : []
+  } catch {
+    return []
+  }
+}
+
 /**
- * Finds route records in raw log text. Netlify prefixes each line with a
- * timestamp, request id and level, so the JSON is located by its opening
- * brace instead of parsing the whole line.
+ * Finds route records and invocation reports in Netlify function logs, as
+ * plain text or `netlify logs --json`. Plain lines carry a timestamp, request
+ * id and level prefix, so the JSON is located by its opening brace.
  */
-export function parseRouteRecords(text: string): RouteLogRecord[] {
+export function parseLogs(text: string): ParsedLogs {
   const records: RouteLogRecord[] = []
-  for (const line of text.split("\n")) {
-    const start = line.indexOf('{"event":')
+  let invocations = 0
+  for (const message of text.split("\n").flatMap(logMessages)) {
+    if (/(^|\s)Duration: [\d.]+ ms/.test(message)) invocations++
+    const start = message.indexOf('{"event":')
     if (start < 0) continue
     try {
-      const value = JSON.parse(line.slice(start, line.lastIndexOf("}") + 1))
+      const value = JSON.parse(
+        message.slice(start, message.lastIndexOf("}") + 1)
+      )
       if (value?.event === ROUTE_LOG_EVENT && typeof value.route === "string") {
         records.push(value)
       }
     } catch {}
   }
-  return records
+  return { records, invocations }
 }
 
 function percentile(sorted: number[], p: number) {
