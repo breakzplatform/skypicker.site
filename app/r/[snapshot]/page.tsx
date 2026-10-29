@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { getOriginFromHeaders } from "@/lib/oauth/origin"
+import { withRenderLog } from "@/lib/route-log"
 import { getSiteDomain, siteContent } from "@/lib/site"
 import { decodeSnapshot, type Snapshot } from "@/lib/snapshot"
 import { SiteFooter, TopBar } from "@/components/site-shell"
@@ -91,7 +92,7 @@ export async function generateMetadata({
   }
 }
 
-export default async function SnapshotPage({
+async function SnapshotPage({
   params,
 }: {
   params: Promise<{ snapshot: string }>
@@ -207,3 +208,5 @@ export default async function SnapshotPage({
     </div>
   )
 }
+
+export default withRenderLog("/r/[snapshot]", SnapshotPage)

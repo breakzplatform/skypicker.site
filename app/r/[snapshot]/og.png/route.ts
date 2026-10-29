@@ -2,12 +2,13 @@ import { type NextRequest } from "next/server"
 
 import { knownDomainForHost } from "@/lib/hosts"
 import { renderSnapshotImage } from "@/lib/og-image"
+import { withRouteLog } from "@/lib/route-log"
 import { decodeSnapshot } from "@/lib/snapshot"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-export async function GET(
+async function handleGet(
   request: NextRequest,
   { params }: { params: Promise<{ snapshot: string }> }
 ) {
@@ -53,3 +54,5 @@ export async function GET(
     headers,
   })
 }
+
+export const GET = withRouteLog("/r/[snapshot]/og.png", handleGet)

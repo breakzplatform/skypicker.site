@@ -3,10 +3,11 @@ import { NextResponse, type NextRequest } from "next/server"
 import { getOAuthClient } from "@/lib/oauth/client"
 import { getOriginFromRequest } from "@/lib/oauth/origin"
 import { getOAuthCookie } from "@/lib/oauth/session"
+import { withRouteLog } from "@/lib/route-log"
 
 export const dynamic = "force-dynamic"
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   let origin: string
   try {
     origin = getOriginFromRequest(request)
@@ -26,3 +27,5 @@ export async function POST(request: NextRequest) {
   cookie.destroy()
   return NextResponse.redirect(new URL("/", origin), { status: 303 })
 }
+
+export const POST = withRouteLog("/api/oauth/logout", handlePost)

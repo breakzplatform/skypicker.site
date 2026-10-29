@@ -1,6 +1,7 @@
 import { getCurrentAgent, getCurrentDid } from "@/lib/atproto"
 import { isKnownDomain } from "@/lib/hosts"
 import { getOriginFromHeaders } from "@/lib/oauth/origin"
+import { withRenderLog } from "@/lib/route-log"
 import { siteContent } from "@/lib/site"
 import { Faq } from "@/components/faq"
 import { SiteFooter, TopBar } from "@/components/site-shell"
@@ -42,7 +43,7 @@ async function sessionProfile(did: string) {
   }
 }
 
-export default async function IndexPage({
+async function IndexPage({
   params,
   searchParams,
 }: {
@@ -78,3 +79,5 @@ export default async function IndexPage({
     </div>
   )
 }
+
+export default withRenderLog("/[domain]", IndexPage)

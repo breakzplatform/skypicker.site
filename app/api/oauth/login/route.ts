@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { getOAuthClient } from "@/lib/oauth/client"
 import { getOriginFromRequest } from "@/lib/oauth/origin"
 import { safeReturnTo } from "@/lib/oauth/return-to"
+import { withRouteLog } from "@/lib/route-log"
 
 export const dynamic = "force-dynamic"
 
@@ -25,7 +26,7 @@ function loginCandidates(raw: string | undefined): string[] {
   return candidates
 }
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
   let origin: string
   try {
     origin = getOriginFromRequest(request)
@@ -59,3 +60,5 @@ export async function GET(request: NextRequest) {
   url.searchParams.set("oauth_error", message)
   return NextResponse.redirect(url)
 }
+
+export const GET = withRouteLog("/api/oauth/login", handleGet)

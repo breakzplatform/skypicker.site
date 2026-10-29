@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 
 import { getCurrentDid } from "@/lib/atproto"
+import { withRouteLog } from "@/lib/route-log"
 import { buildSnapshot, encodeSnapshot, type FilterMode } from "@/lib/snapshot"
 
 const VALID_MODES: readonly FilterMode[] = ["likes", "reposts", "and", "or"]
@@ -22,7 +23,7 @@ type Body = {
   winners?: Array<{ did: string; handle: string; displayName?: string }>
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   // Signed links are only minted for signed-in users. The server still cannot
   // prove the winners were drawn here (the draw runs in the browser); see the
   // security notes in the README.
@@ -67,3 +68,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 400 })
   }
 }
+
+export const POST = withRouteLog("/api/snapshot", handlePost)

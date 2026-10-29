@@ -2,6 +2,7 @@ import { headers } from "next/headers"
 
 import { knownDomainForHost } from "@/lib/hosts"
 import { OG_CONTENT_TYPE, OG_SIZE, renderSnapshotImage } from "@/lib/og-image"
+import { withRenderLog } from "@/lib/route-log"
 import { decodeSnapshot } from "@/lib/snapshot"
 
 export const runtime = "nodejs"
@@ -9,7 +10,7 @@ export const alt = "Bluesky raffle results"
 export const size = OG_SIZE
 export const contentType = OG_CONTENT_TYPE
 
-export default async function Image({
+async function Image({
   params,
 }: {
   params: Promise<{ snapshot: string }>
@@ -20,3 +21,5 @@ export default async function Image({
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? ""
   return renderSnapshotImage(snapshot, knownDomainForHost(host) ?? undefined)
 }
+
+export default withRenderLog("/r/[snapshot]/opengraph-image", Image)

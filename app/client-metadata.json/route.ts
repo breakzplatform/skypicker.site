@@ -2,10 +2,11 @@ import { NextResponse, type NextRequest } from "next/server"
 
 import { getOAuthClient } from "@/lib/oauth/client"
 import { getOriginFromRequest } from "@/lib/oauth/origin"
+import { withRouteLog } from "@/lib/route-log"
 
 export const dynamic = "force-dynamic"
 
-export function GET(request: NextRequest) {
+function handleGet(request: NextRequest) {
   let origin: string
   try {
     origin = getOriginFromRequest(request)
@@ -15,3 +16,5 @@ export function GET(request: NextRequest) {
   const client = getOAuthClient(origin)
   return NextResponse.json(client.clientMetadata)
 }
+
+export const GET = withRouteLog("/client-metadata.json", handleGet)

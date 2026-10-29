@@ -3,10 +3,11 @@ import { NextResponse, type NextRequest } from "next/server"
 import { getOAuthClient } from "@/lib/oauth/client"
 import { getOriginFromRequest } from "@/lib/oauth/origin"
 import { returnToFromState } from "@/lib/oauth/return-to"
+import { withRouteLog } from "@/lib/route-log"
 
 export const dynamic = "force-dynamic"
 
-export async function GET(request: NextRequest) {
+async function handleGet(request: NextRequest) {
   const params = new URLSearchParams(request.nextUrl.searchParams)
   let origin: string
   try {
@@ -28,3 +29,5 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 }
+
+export const GET = withRouteLog("/api/oauth/callback", handleGet)
